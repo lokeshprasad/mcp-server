@@ -27,10 +27,12 @@ public class ToolHostApplication {
         DbToolService dbToolService = context.getBean(DbToolService.class);
         EmailToolService emailToolService = context.getBean(EmailToolService.class);
 
+        String genericObjectSchema = "{\"type\":\"object\",\"additionalProperties\":true}";
+
         McpSyncServer server = McpServer.sync(new StdioServerTransport())
                 .serverInfo("spring-ai-mcp-host", "1.0.0")
-                .tool(new McpSchema.Tool("db_operation", "Execute a MongoDB or MySQL operation", "object"), arguments -> handleDbOperation(dbToolService, arguments))
-                .tool(new McpSchema.Tool("send_email", "Send an email via SMTP", "object"), arguments -> handleSendEmail(emailToolService, arguments))
+                .tool(new McpSchema.Tool("db_operation", "Execute a MongoDB or MySQL operation", genericObjectSchema), arguments -> handleDbOperation(dbToolService, arguments))
+                .tool(new McpSchema.Tool("send_email", "Send an email via SMTP", genericObjectSchema), arguments -> handleSendEmail(emailToolService, arguments))
                 .build();
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
